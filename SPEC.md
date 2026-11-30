@@ -91,7 +91,7 @@ The **exercise id** is the key for history. Every block that uses `deadlift`, wh
 
 ## 3. Blocks
 
-A workout is an ordered list of **blocks**. A block is either one exercise or a superset.
+A workout is an ordered list of **blocks**. A block is one exercise, a superset, or a choice between exercises.
 
 ### Exercise block
 
@@ -109,6 +109,25 @@ A workout is an ordered list of **blocks**. A block is either one exercise or a 
 ```
 
 `fallback` gives a second set list that the lifter can switch to during the workout, for example "can't do this yet" or "machine is taken". The app shows `when` as the reason.
+
+### Choice block
+
+```yaml
+- choose:
+    - exercise: weighted-chin-up
+      sets:
+        - { top: 8-10, weight: BW+TW }
+        - { backoff: AMRAP, weight: BW }
+    - exercise: lat-pulldown
+      sets:
+        - { top: 8-10, weight: TW }
+        - { backoff: 8-10+, weight: 85% }
+  notes: Pick one.
+```
+
+The lifter picks one of the listed exercise blocks, and the app runs only that one. Each option logs to its own exercise history. Use `choose` when the alternatives are **different exercises** with their own weights. Use `options` (§2) for variants of the same exercise, such as flat vs. incline bench, that share one history.
+
+The app should suggest the option picked last time.
 
 ### Superset block
 
@@ -182,7 +201,11 @@ Writing one set per line in `{ … }` style keeps a program compact and lined up
 | `5`     | exactly 5 reps |
 | `8-10`  | rep range (target the top of it) |
 | `AMRAP` | as many reps as possible |
+| `5+`    | at least 5, then as many as possible |
+| `5-8+`  | aim for 5–8, and keep going if you can |
 | `any`   | unspecified; the lifter decides (useful for "1 light set") |
+
+For progression, `5-8+` counts as reaching the top of its range at 8 reps.
 
 ### Weight
 
@@ -233,6 +256,7 @@ There is no rest after the last set of a block. Moving between exercises is up t
 
 1. Show `prep`, if there is one.
 2. For each block, in order:
+   - For a `choose` block, have the lifter pick an exercise first.
    - Pick the option (if `options`) and confirm TW (suggested by §6, editable).
    - Expand sets with `sets: N` into N copies, and expand supersets into turn order (§3).
    - Calculate each set's load: resolve relative loads (`%`, `-10lb`, `of`) in order, then round to the increment. Show the plates or dumbbell size if the app supports it.
@@ -298,7 +322,7 @@ notes: Gym was packed, swapped order of flys and curls.
 
 Differences from program sets:
 
-- Reps and weight are always concrete numbers (`BW`, `BW+45` allowed). No `%`, `TW`, ranges, `AMRAP`, or `any`.
+- Reps and weight are always concrete numbers (`BW`, `BW+45` allowed). No `%`, `TW`, ranges, `+`, `AMRAP`, or `any`.
 - `rest` is the rest actually taken.
 - Optional extra fields: `rpe`, `rir`, `skipped: true`.
 - No `sets: N`. Each performed set gets its own entry.
@@ -315,7 +339,9 @@ type Unit = "lb" | "kg";
 
 interface Range { min: number; max: number }          // exact 5 → {min:5,max:5}
 
-type Reps = Range | "amrap" | "any";
+type Reps =
+  | (Range & { open?: true })  // open = "+": keep going past max (5+ → {min:5,max:5,open:true})
+  | "amrap" | "any";
 
 type Load =
   | { type: "tw" }
@@ -346,6 +372,10 @@ interface ExerciseBlock {
 }
 
 interface SupersetBlock { type: "superset"; members: ExerciseBlock[]; notes?: string }
+
+interface ChoiceBlock { type: "choose"; options: ExerciseBlock[]; notes?: string }
+
+type Block = ExerciseBlock | SupersetBlock | ChoiceBlock;
 
 type Progress = "none" | { add: Range; unit: Unit };
 ```

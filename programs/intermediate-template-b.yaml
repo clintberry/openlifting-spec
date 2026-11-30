@@ -1,0 +1,151 @@
+openlifting: 1
+name: Intermediate Template B
+id: intermediate-template-b
+units: lb
+schedule: rotate
+notes: >
+  Four workouts, done in order and repeated. Each day has one heavy main lift,
+  a light variation of another main lift, and accessories. Light days use 85% of
+  the most recent top set from that lift's heavy day.
+
+defaults:
+  increment: 5lb
+  bar: 45lb
+  progress: +5lb
+  rest:
+    top: 3m
+    work: 3m
+    backoff: 3m
+
+exercises:
+  bench-press:        { name: Bench Press, equipment: barbell }
+  squat:              { name: Squat, equipment: barbell, progress: +5-10lb }
+  overhead-press:     { name: Press, equipment: barbell }
+  deadlift:           { name: Deadlift, equipment: barbell, progress: +5-10lb }
+
+  lying-triceps-ext:  { name: Lying Triceps Extensions, equipment: barbell }
+  weighted-chin-up:   { name: Chin-Ups, equipment: weighted-bodyweight }
+  lat-pulldown:       { name: Lat Pull-Downs, equipment: cable }
+  curl:               { name: Curls, equipment: barbell, options: [Barbell, EZ Bar, Dumbbell] }
+  db-lateral-raise:   { name: Lateral Raises, equipment: dumbbell }
+  row:                { name: Rows, equipment: barbell, options: [Barbell, Dumbbell, Cable, Machine] }
+
+workouts:
+
+  - id: a
+    name: Workout A — Bench
+    blocks:
+      - exercise: bench-press
+        sets:
+          - { warmup: 10,      weight: bar }
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { top: 3-5,        weight: TW }
+          - { backoff: 5-8+,   weight: 85% }
+
+      - exercise: overhead-press
+        label: Light Press
+        progress: none
+        sets:
+          - { warmup: 10,      weight: bar }
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { work: 5-8,       weight: 85% of overhead-press }
+          - { backoff: 5-8+,   weight: 85% }
+
+      - exercise: lying-triceps-ext
+        sets:
+          - { top: 8-10,       weight: TW }
+          - { backoff: 8-10+,  weight: 85% }
+
+  - id: b
+    name: Workout B — Squat
+    blocks:
+      - exercise: squat
+        sets:
+          - { warmup: 10,      weight: bar }
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { top: 3-5,        weight: TW }
+          - { backoff: 5-8+,   weight: 85% }
+
+      - exercise: deadlift
+        label: Light Deadlift
+        progress: none
+        sets:
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { work: 5, sets: 3, weight: 85% of deadlift }
+
+      - choose:
+          - exercise: weighted-chin-up
+            sets:
+              - { top: 8-10,      weight: BW+TW }
+              - { backoff: AMRAP, weight: BW }
+          - exercise: lat-pulldown
+            sets:
+              - { top: 8-10,      weight: TW }
+              - { backoff: 8-10+, weight: 85% }
+
+  - id: c
+    name: Workout C — Press
+    blocks:
+      - exercise: overhead-press
+        sets:
+          - { warmup: 10,      weight: bar }
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { top: 3-5,        weight: TW }
+          - { backoff: 5-8+,   weight: 85% }
+
+      - exercise: bench-press
+        label: Light Bench
+        progress: none
+        sets:
+          - { warmup: 10,      weight: bar }
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { work: 5-8,       weight: 85% of bench-press }
+          - { backoff: 5-8+,   weight: 85% }
+
+      - exercise: curl
+        sets:
+          - { top: 8-10,       weight: TW }
+          - { backoff: 8-10+,  weight: 85% }
+
+      - exercise: db-lateral-raise
+        sets:
+          - { work: 10-15, sets: 2, weight: TW }
+          - { work: 10-15,     weight: TW, optional: true }
+
+  - id: d
+    name: Workout D — Deadlift
+    blocks:
+      - exercise: deadlift
+        sets:
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { top: 3-5,        weight: TW }
+          - { backoff: 5-8+,   weight: 85%, optional: true }
+
+      - exercise: squat
+        label: Light Squat
+        progress: none
+        sets:
+          - { warmup: 10,      weight: bar }
+          - { warmup: 5,       weight: 45% }
+          - { warmup: 3,       weight: 65% }
+          - { warmup: 2,       weight: 85% }
+          - { work: 5, sets: 3, weight: 85% of squat }
+
+      - exercise: row
+        sets:
+          - { top: 8-10,       weight: TW }
+          - { backoff: 8-10+,  weight: 85% }
